@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="巡枝">
+  <title>巡枝</title>
+  <defs>
+    <clipPath id="flicker-beam">
+      <path d="M-10 50.2 L74 3.7 L74 13.7 L-10 60.2 Z" />
+    </clipPath>
+  </defs>
+
+  <g fill="none" stroke="#2E4A44" stroke-width="3.5" stroke-linecap="butt">
+    <path d="M30 20 H60" />
+    <path d="M18 26 H48" />
+    <path d="M8 32 H56" />
+    <path d="M14 38 H42" />
+    <path d="M6 44 H36" />
+  </g>
+
+  <g fill="none" stroke="#E39A2C" stroke-width="3.5" stroke-linecap="butt" clip-path="url(#flicker-beam)">
+    <path d="M30 20 H60" />
+    <path d="M18 26 H48" />
+    <path d="M8 32 H56" />
+    <path d="M14 38 H42" />
+    <path d="M6 44 H36" />
+  </g>
+</svg>
