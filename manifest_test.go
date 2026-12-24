@@ -66,6 +66,21 @@ func TestToolsMatchSnapshotAndRisks(t *testing.T) {
 	for _, tool := range snapshot.Tools {
 		schemas[tool.Name] = tool.InputSchema
 	}
+	// Also written by hand: what a confirmation card puts before an argument.
+	titles := map[string]map[string]string{
+		"create_project": {"name": "Project name", "summary": "Summary"},
+	}
+	for name, arguments := range titles {
+		for argument, title := range arguments {
+			schema, _ := schemas["flicker_"+name].(map[string]any)
+			properties, _ := schema["properties"].(map[string]any)
+			property, _ := properties[argument].(map[string]any)
+			if property == nil {
+				t.Fatalf("%s: snapshot has no argument %s", name, argument)
+			}
+			property["title"] = title
+		}
+	}
 	got, want := slices.Sorted(maps.Keys(parsed.Tools)), slices.Sorted(maps.Keys(risks))
 	if !slices.Equal(got, want) {
 		t.Fatalf("tool set is %v, want %v", got, want)

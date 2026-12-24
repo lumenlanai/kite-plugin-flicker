@@ -145,10 +145,12 @@
               },
               "name": {
                 "description": "项目名称,不能与已有项目重名。绑定鹿灯项目时可省略,沿用鹿灯里的名称。",
+                "title": "Project name",
                 "type": "string"
               },
               "summary": {
                 "description": "可选:一句话说明这个项目是做什么的。",
+                "title": "Summary",
                 "type": "string"
               }
             },
