@@ -8,6 +8,12 @@ import (
 	"os"
 )
 
+// titles names the arguments a confirmation card lists. The service publishes
+// none, so they are added here.
+var titles = map[string]map[string]string{
+	"create_project": {"name": "Project name", "summary": "Summary"},
+}
+
 func main() {
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -43,6 +49,14 @@ func run() error {
 			return fmt.Errorf("tool %s is not in testdata/tools.json", name)
 		}
 		tool["inputSchema"] = schema
+		for argument, title := range titles[name] {
+			properties, _ := schema.(map[string]any)["properties"].(map[string]any)
+			property, _ := properties[argument].(map[string]any)
+			if property == nil {
+				return fmt.Errorf("tool %s has no argument %s", name, argument)
+			}
+			property["title"] = title
+		}
 	}
 	var out bytes.Buffer
 	encoder := json.NewEncoder(&out)
