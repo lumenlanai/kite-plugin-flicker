@@ -63,6 +63,32 @@
       "toolPrefix": "flicker",
       "tools": {
         "begin_upload": {
+          "argumentNames": {
+            "filename": {
+              "en": "File name",
+              "zh": "文件名"
+            },
+            "mime": {
+              "en": "File type",
+              "zh": "文件类型"
+            },
+            "producer": {
+              "en": "Produced by",
+              "zh": "提供者"
+            },
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            },
+            "sha256": {
+              "en": "File checksum",
+              "zh": "文件校验值"
+            },
+            "size": {
+              "en": "Size in bytes",
+              "zh": "大小（字节）"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -109,6 +135,12 @@
           "upstream": "flicker_begin_upload"
         },
         "commit_upload": {
+          "argumentNames": {
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -136,6 +168,16 @@
           "upstream": "flicker_commit_upload"
         },
         "create_project": {
+          "argumentNames": {
+            "name": {
+              "en": "Name",
+              "zh": "名称"
+            },
+            "summary": {
+              "en": "Summary",
+              "zh": "简介"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -145,12 +187,10 @@
               },
               "name": {
                 "description": "项目名称,不能与已有项目重名。绑定鹿灯项目时可省略,沿用鹿灯里的名称。",
-                "title": "Project name",
                 "type": "string"
               },
               "summary": {
                 "description": "可选:一句话说明这个项目是做什么的。",
-                "title": "Summary",
                 "type": "string"
               }
             },
@@ -167,6 +207,16 @@
           "upstream": "flicker_create_project"
         },
         "discard_plan_draft": {
+          "argumentNames": {
+            "expectedDigest": {
+              "en": "Plan fingerprint",
+              "zh": "方案指纹"
+            },
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -199,6 +249,16 @@
           "upstream": "flicker_discard_plan_draft"
         },
         "draft_plan": {
+          "argumentNames": {
+            "note": {
+              "en": "Note",
+              "zh": "备注"
+            },
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -502,6 +562,16 @@
           "upstream": "flicker_list_rounds"
         },
         "open_version": {
+          "argumentNames": {
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            },
+            "summary": {
+              "en": "Summary",
+              "zh": "简介"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -533,6 +603,20 @@
           "upstream": "flicker_open_version"
         },
         "register_runbook": {
+          "argumentNames": {
+            "description": {
+              "en": "Description",
+              "zh": "说明"
+            },
+            "name": {
+              "en": "Name",
+              "zh": "名称"
+            },
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -569,6 +653,16 @@
           "upstream": "flicker_register_runbook"
         },
         "request_plan_confirmation": {
+          "argumentNames": {
+            "expectedDigest": {
+              "en": "Plan fingerprint",
+              "zh": "方案指纹"
+            },
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -601,6 +695,24 @@
           "upstream": "flicker_request_plan_confirmation"
         },
         "start_round": {
+          "argumentNames": {
+            "buildDigest": {
+              "en": "Build",
+              "zh": "构建标识"
+            },
+            "note": {
+              "en": "Note",
+              "zh": "备注"
+            },
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            },
+            "sourceCommit": {
+              "en": "Commit",
+              "zh": "提交号"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -636,6 +748,16 @@
           "upstream": "flicker_start_round"
         },
         "submit_evidence": {
+          "argumentNames": {
+            "producer": {
+              "en": "Produced by",
+              "zh": "提供者"
+            },
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -675,6 +797,12 @@
           "upstream": "flicker_submit_evidence"
         },
         "withdraw_plan_confirmation": {
+          "argumentNames": {
+            "project": {
+              "en": "Project",
+              "zh": "项目"
+            }
+          },
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
