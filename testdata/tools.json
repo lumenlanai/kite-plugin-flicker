@@ -1,0 +1,558 @@
+{
+  "tools": [
+    {
+      "name": "flicker_list_projects",
+      "description": "先调这个。列出这个账号下有哪些项目、各自当前在验哪一版。拿到 project 之后,其余工具都要带上它——连接是账号级的,项目是每次任务的范围。project 只在巡枝内部使用;要和其他产品对应同一个项目,用返回里的 deerlightProjectId(鹿灯项目编号),没有该字段表示没有对应的鹿灯项目。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_get_briefing",
+      "description": "先调这个。返回当前这个项目该干什么、验收标准从哪来、这一轮的进度,以及按顺序的下一步(每一步都指名该调哪个工具)。plans 里分开给草案与已生效方案;有待确认的草案时按 nextSteps 等用户答复,不要重新起草。返回里的 deerlightProjectId 是项目的鹿灯编号,跨产品对应项目只认它。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_get_plan",
+      "description": "读回一份验收方案的全文与状态(草案 / 待确认 / 已生效 / 已被取代)。不传编号则读当前:有草案读草案,否则读生效版。起草之后先在这里自查,再去请用户确认。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "description": "方案编号,取自 flicker_draft_plan / flicker_get_briefing 的返回。与 versionId 二选一。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          },
+          "versionId": {
+            "description": "已确认版本的编号,取自 flicker_get_plan / flicker_list_plans 的返回。与 planId 二选一。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_list_plans",
+      "description": "列出这一版的全部方案:草案在前,其后已确认的版本新的在前。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_get_plan_confirmation",
+      "description": "读回一次确认请求的结果:state(pending / approved / rejected / expired / withdrawn)、resultVersionId。用户在云鸢「等你决定」或巡枝网页确认之后,隔一分钟以上再读,不要空转轮询。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "confirmationId": {
+            "description": "确认请求编号,取自 flicker_request_plan_confirmation 的返回。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "confirmationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_list_plan_confirmations",
+      "description": "列出此账号待用户确认的验收方案;用户在云鸢等你决定或巡枝网页确认。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "description": "只列待确认请求。",
+            "enum": [
+              "pending"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_get_checklist",
+      "description": "领这一版的验收单:逐条给出判据原文、依据的文档版本、由谁来验、是不是红线、该交什么材料,以及这一条现在是什么状态。返回里的 state 说明这份单子的来历:ready 是已有验收项,no_criteria 是这一版还没有生效的判据(验收项为空,不是出错)。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_get_round",
+      "description": "读一轮验收的状态、进度与判定。不传 runId 就是当前这一轮。判定由复核与审批给出,这里只读;endReason=plan_superseded 表示这一轮因方案更正而结束,需要按新方案重开一轮。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          },
+          "runId": {
+            "description": "验收轮次编号,取自 flicker_get_round / flicker_list_rounds 的返回。省略则读当前这一轮。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_list_rounds",
+      "description": "列出这一版开过的验收轮次,新的在前,每轮带状态、构建、提交号与判定概要。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_open_version",
+      "description": "在这个项目下建一个要验的版本。版本号取自项目自己的事实(tag、包版本、发布号),不需要问人。已经存在同名版本时直接返回它,不会建出第二个。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          },
+          "summary": {
+            "description": "可选:一句话说明这一版做了什么。",
+            "type": "string"
+          },
+          "version": {
+            "description": "版本名,例如 v0.2.2。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_draft_plan",
+      "description": "为当前这一版起草验收方案:逐条写清该验什么、由谁来验、是不是红线、什么时候验。起草的是提议,不是标准——它开不了轮,也不参与任何判定,要等用户过目并确认。红线是提议,用户确认后才生效:你在草案里逐条提议,用户在确认卡上逐条看到。重复调用整份替换,但有待确认的方案时不能改。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "description": "判据条目。每条给 id、statement、ownership(agent / cli / human)、redline(是不是红线)、verifyStage(pre_release / post_release)。",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "description": "判据编号,例如 C1。同一份方案内不重复。",
+                  "type": "string"
+                },
+                "ownership": {
+                  "description": "由谁来验:agent / cli / human。",
+                  "enum": [
+                    "agent",
+                    "cli",
+                    "human"
+                  ],
+                  "type": "string"
+                },
+                "rationale": {
+                  "description": "可选:为什么要有这一条。",
+                  "type": "string"
+                },
+                "redline": {
+                  "description": "是不是红线。红线不接受审批放行。",
+                  "type": "boolean"
+                },
+                "statement": {
+                  "description": "判据原文:这一条要成立,得看到什么。",
+                  "type": "string"
+                },
+                "verifyStage": {
+                  "description": "什么时候验:pre_release 或 post_release。",
+                  "enum": [
+                    "pre_release",
+                    "post_release"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "statement"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "note": {
+            "description": "可选:这份方案的说明,会展示给用户看。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "criteria"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_request_plan_confirmation",
+      "description": "请用户确认这份验收方案。发起之后方案内容冻结,用户在云鸢「等你决定」或巡枝网页确认,用户在卡上点「按这份验」或「不同意」,你在 flicker_get_plan_confirmation 读回结论。方案由用户本人确认:你不能代替用户确认,这里没有、也不会有那样一个字段。同一个方案重复发起返回已有那条(created=false),不会建第二张卡。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedDigest": {
+            "description": "这份方案的内容指纹,取自 flicker_get_plan 的 digest。用户确认的就是这一份。",
+            "type": "string"
+          },
+          "planId": {
+            "description": "方案编号,取自 flicker_draft_plan / flicker_get_briefing 的返回。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "planId",
+          "expectedDigest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_withdraw_plan_confirmation",
+      "description": "撤回一次还没答复的确认请求。撤回不让方案生效,方案留在草案状态,可以改完再发起。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "confirmationId": {
+            "description": "确认请求编号,取自 flicker_request_plan_confirmation 的返回。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "confirmationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_discard_plan_draft",
+      "description": "丢弃一份草案。要带上你读到的 digest;正在等用户确认的草案不能丢。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedDigest": {
+            "description": "这份方案的内容指纹,取自 flicker_get_plan 的 digest。",
+            "type": "string"
+          },
+          "planId": {
+            "description": "方案编号,取自 flicker_draft_plan / flicker_get_briefing 的返回。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "planId",
+          "expectedDigest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_start_round",
+      "description": "开一轮验收。必须报上这次验的是哪个构建——每条结论都绑定构建,不说清就没法追溯;同时带上被验代码的提交号,结论会回带它。同一个构建重复调用返回既有的那一轮。验收方案还没被用户确认时开不了轮。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "buildDigest": {
+            "description": "这次要验的构建标识,例如镜像 digest 或提交号。",
+            "type": "string"
+          },
+          "note": {
+            "description": "可选:这一轮的备注。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          },
+          "sourceCommit": {
+            "description": "强烈建议带上:被验代码的完整提交号(40 位或 64 位小写十六进制)。这是你(执行方)的声明,巡枝不去仓库核实;构建标识本身是 40 位提交号时必须与它一致。结论会回带它,发布前才能核对「这条结论说的是不是要发布的那个提交」;不报则结论无法对到提交。提交号开轮后不能改。输出里的 sourceCommitBasis 标明它凭什么可信:declared = 你自己的声明、巡枝未核对;build_is_commit = 构建标识本身就是该提交。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "buildDigest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_begin_upload",
+      "description": "申请一次材料直传。返回一个短时的上传地址与必须原样带上的请求头;字节由你直接 PUT 上去,不经巡枝服务端。支持 PNG、JPEG、WebP、MP4 与纯文本,单份上限 20 MB。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "description": "文件名。",
+            "type": "string"
+          },
+          "mime": {
+            "description": "MIME 类型:image/png、image/jpeg、image/webp、video/mp4 或 text/plain。",
+            "type": "string"
+          },
+          "producer": {
+            "description": "可选:这份材料是谁产出的。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          },
+          "sha256": {
+            "description": "正文的 SHA-256,小写十六进制 64 位。上传完会逐字节核对。",
+            "type": "string"
+          },
+          "size": {
+            "description": "字节数。",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "filename",
+          "mime",
+          "size",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_commit_upload",
+      "description": "字节 PUT 完之后调这个,巡枝核对体积、类型与摘要,核对通过才成为可引用的材料。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          },
+          "uploadId": {
+            "description": "flicker_begin_upload 返回的上传号。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "uploadId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_submit_evidence",
+      "description": "把材料挂到验收单的某一条上。可以多次调用累加。只交材料,不交判定:这里只收材料,不收判定——这一条算不算过由巡枝按材料算出。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "artifactIds": {
+            "description": "已经 commit 的材料登记号列表。",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "itemId": {
+            "description": "验收单上的检查项 id,来自 flicker_get_checklist。",
+            "type": "string"
+          },
+          "producer": {
+            "description": "可选:这批材料是谁产出的。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "itemId",
+          "artifactIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_register_runbook",
+      "description": "把一份已经上传的发布脚本登记为不可变版本,返回登记名、版本与 sha256。登记之后内容不能改,要改就登记新版本;巡枝不执行它。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "artifactId": {
+            "description": "脚本正文的材料登记号(先用上传两步传上来)。",
+            "type": "string"
+          },
+          "description": {
+            "description": "可选:这份脚本做什么。",
+            "type": "string"
+          },
+          "name": {
+            "description": "登记名,小写字母开头,只能含字母、数字与 - . /。",
+            "type": "string"
+          },
+          "project": {
+            "description": "要操作哪个项目,取自 flicker_list_projects。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "name",
+          "artifactId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_create_project",
+      "description": "新建一个巡枝项目,可选绑定一个鹿灯项目。导入优先于新建:鹿灯里已有的项目请用 flicker_import_project 导入,只有鹿灯里确实还没有这个对象时才新建。已有同名项目返回 name_conflict;要绑定的鹿灯项目已经对应了一个巡枝项目返回 deerlight_project_occupied;绑定的鹿灯项目不在有权访问范围内返回 out_of_scope。绑定之后,要和其它产品对应同一个项目,只认返回里的 deerlightProjectId。完整规范用 get_skill 读取。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deerlightProjectId": {
+            "description": "可选:要绑定的鹿灯项目编号。",
+            "type": "string"
+          },
+          "name": {
+            "description": "项目名称,不能与已有项目重名。绑定鹿灯项目时可省略,沿用鹿灯里的名称。",
+            "type": "string"
+          },
+          "summary": {
+            "description": "可选:一句话说明这个项目是做什么的。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flicker_import_project",
+      "description": "把鹿灯里已有的项目导入为巡枝项目,按 deerlightProjectId(鹿灯项目编号)。导入优先于新建:生态里已有的项目一律先导入,鹿灯里确实没有这个对象时才新建。重复导入返回已有项目、不会新建第二个;有子项目的项目本身也能导入,只有纯分组的目录节点不能导入;不在当前账号有权访问范围内的项目返回 out_of_scope,不会留下任何记录。导入之后,要和云鸢、知更、鹿灯等其它产品对应同一个项目,只认返回里的 deerlightProjectId,不要按名称或 project 去猜。完整规范用 get_skill 读取。",
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deerlightProjectId": {
+            "description": "要导入的鹿灯项目编号,形如 proj-...。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deerlightProjectId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
